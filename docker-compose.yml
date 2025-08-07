@@ -1,0 +1,194 @@
+
+x-node-template: &node-template
+  build:
+    context: .
+    dockerfile: Dockerfile
+  command:
+    - run
+  ports:
+    - "9092"
+    - "3322"
+    - "3320"
+  environment:
+    DB_HOST: postgres
+    DB_PORT: 5432
+    DB_NAME: rinha2025
+    DB_USER: postgres
+    DB_PASSWORD: postgres
+    DB_SCHEMA: public
+    HOST: 0.0.0.0
+    PORT: 50051
+    GOSSIP_PORT: 3322
+    PEERS_PORT: 3320
+    REMOTING_PORT: 50052
+    MAX_OPEN_CONNECTIONS: 25
+    MAX_IDLE_CONNECTIONS: 25
+    CONNECTION_MAX_LIFETIME: 5m0s
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    hostname: postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=C --lc-ctype=C"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d rinha2025"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  node0:
+    <<: *node-template
+    hostname: node0
+    ports:
+      - "8000:50051"
+      - "9092"
+      - "3322"
+      - "3320"
+    environment:
+      SERVICE_NAME: node0
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: rinha2025
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_SCHEMA: public
+      HOST: 0.0.0.0
+      PORT: 50051
+      GOSSIP_PORT: 3322
+      PEERS_PORT: 3320
+      REMOTING_PORT: 50052
+      MAX_OPEN_CONNECTIONS: 25
+      MAX_IDLE_CONNECTIONS: 25
+      CONNECTION_MAX_LIFETIME: 5m0s
+
+  node1:
+    <<: *node-template
+    hostname: node1
+    ports:
+      - "8001:50051"
+      - "9092"
+      - "3322"
+      - "3320"
+    environment:
+      SERVICE_NAME: node1
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: rinha2025
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_SCHEMA: public
+      HOST: 0.0.0.0
+      PORT: 50051
+      GOSSIP_PORT: 3322
+      PEERS_PORT: 3320
+      REMOTING_PORT: 50052
+      MAX_OPEN_CONNECTIONS: 25
+      MAX_IDLE_CONNECTIONS: 25
+      CONNECTION_MAX_LIFETIME: 5m0s
+
+  node2:
+    <<: *node-template
+    hostname: node2
+    ports:
+      - "8002:50051"
+      - "9092"
+      - "3322"
+      - "3320"
+    environment:
+      SERVICE_NAME: node2
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: rinha2025
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_SCHEMA: public
+      HOST: 0.0.0.0
+      PORT: 50051
+      GOSSIP_PORT: 3322
+      PEERS_PORT: 3320
+      REMOTING_PORT: 50052
+      MAX_OPEN_CONNECTIONS: 25
+      MAX_IDLE_CONNECTIONS: 25
+      CONNECTION_MAX_LIFETIME: 5m0s
+
+  node3:
+    <<: *node-template
+    hostname: node3
+    ports:
+      - "8003:50051"
+      - "9092"
+      - "3322"
+      - "3320"
+    environment:
+      SERVICE_NAME: node3
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: rinha2025
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_SCHEMA: public
+      HOST: 0.0.0.0
+      PORT: 50051
+      GOSSIP_PORT: 3322
+      PEERS_PORT: 3320
+      REMOTING_PORT: 50052
+      MAX_OPEN_CONNECTIONS: 25
+      MAX_IDLE_CONNECTIONS: 25
+      CONNECTION_MAX_LIFETIME: 5m0s
+
+  node4:
+    <<: *node-template
+    hostname: node4
+    ports:
+      - "8004:50051"
+      - "9092"
+      - "3322"
+      - "3320"
+    environment:
+      SERVICE_NAME: node4
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: rinha2025
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_SCHEMA: public
+      HOST: 0.0.0.0
+      PORT: 50051
+      GOSSIP_PORT: 3322
+      PEERS_PORT: 3320
+      REMOTING_PORT: 50052
+      MAX_OPEN_CONNECTIONS: 25
+      MAX_IDLE_CONNECTIONS: 25
+      CONNECTION_MAX_LIFETIME: 5m0s
+
+  envoy:
+    image: envoyproxy/envoy:v1.28-latest
+    hostname: envoy
+    ports:
+      - "8080:8080"
+      - "9901:9901"
+    volumes:
+      - ./envoy/envoy.yaml:/etc/envoy/envoy.yaml:ro
+    depends_on:
+      - node0
+      - node1
+      - node2
+      - node3
+      - node4
+    env_file:
+      - .env
+
+volumes:
+  postgres_data:

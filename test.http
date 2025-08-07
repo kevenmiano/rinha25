@@ -1,0 +1,247 @@
+### Payment Service API Tests
+
+### Variables
+@baseUrl = http://localhost:8080
+@contentType = application/json
+
+### Envoy Load Balancer (recommended):
+### http://localhost:8080 - Envoy proxy with load balancing
+
+### Direct node access (for testing individual nodes):
+### node0: http://localhost:8000
+### node1: http://localhost:8001
+### node2: http://localhost:8002
+### node3: http://localhost:8003
+### node4: http://localhost:8004
+
+### 1. Create Payment
+POST {{baseUrl}}/payment.PaymentService/CreatePayment
+Content-Type: {{contentType}}
+
+{
+  "correlationId": "payment-001",
+  "amount": 100.50
+}
+
+###
+
+### 2. Create Another Payment
+POST {{baseUrl}}/payment.PaymentService/CreatePayment
+Content-Type: {{contentType}}
+
+{
+  "correlationId": "payment-002",
+  "amount": 250.75
+}
+
+###
+
+### 3. Create Payment with Large Amount
+POST {{baseUrl}}/payment.PaymentService/CreatePayment
+Content-Type: {{contentType}}
+
+{
+  "correlationId": "payment-003",
+  "amount": 1000.00
+}
+
+###
+
+### 4. Get Payment by Correlation ID
+POST {{baseUrl}}/payment.PaymentService/GetPayment
+Content-Type: {{contentType}}
+
+{
+  "correlationId": "payment-001"
+}
+
+###
+
+### 5. Get Non-existent Payment
+POST {{baseUrl}}/payment.PaymentService/GetPayment
+Content-Type: {{contentType}}
+
+{
+  "correlationId": "non-existent-payment"
+}
+
+###
+
+### 6. List All Payments (Default pagination)
+POST {{baseUrl}}/payment.PaymentService/ListPayments
+Content-Type: {{contentType}}
+
+{
+  "limit": 10,
+  "offset": 0
+}
+
+###
+
+### 7. List Payments with Pagination
+POST {{baseUrl}}/payment.PaymentService/ListPayments
+Content-Type: {{contentType}}
+
+{
+  "limit": 5,
+  "offset": 0
+}
+
+###
+
+### 8. List Payments - Second Page
+POST {{baseUrl}}/payment.PaymentService/ListPayments
+Content-Type: {{contentType}}
+
+{
+  "limit": 5,
+  "offset": 5
+}
+
+###
+
+### 9. Create Payment with Zero Amount
+POST {{baseUrl}}/payment.PaymentService/CreatePayment
+Content-Type: {{contentType}}
+
+{
+  "correlationId": "payment-zero",
+  "amount": 0.00
+}
+
+###
+
+### 10. Create Payment with Negative Amount (should fail)
+POST {{baseUrl}}/payment.PaymentService/CreatePayment
+Content-Type: {{contentType}}
+
+{
+  "correlationId": "payment-negative",
+  "amount": -50.00
+}
+
+###
+
+### 11. Create Payment with Empty Correlation ID (should fail)
+POST {{baseUrl}}/payment.PaymentService/CreatePayment
+Content-Type: {{contentType}}
+
+{
+  "correlationId": "",
+  "amount": 100.00
+}
+
+###
+
+### 12. Create Duplicate Payment (same correlation ID)
+POST {{baseUrl}}/payment.PaymentService/CreatePayment
+Content-Type: {{contentType}}
+
+{
+  "correlationId": "payment-001",
+  "amount": 200.00
+}
+
+###
+
+### 13. Get Payment - Empty Correlation ID
+POST {{baseUrl}}/payment.PaymentService/GetPayment
+Content-Type: {{contentType}}
+
+{
+  "correlationId": ""
+}
+
+###
+
+### 14. List Payments - Invalid Pagination (negative offset)
+POST {{baseUrl}}/payment.PaymentService/ListPayments
+Content-Type: {{contentType}}
+
+{
+  "limit": 10,
+  "offset": -5
+}
+
+###
+
+### 15. List Payments - Large Limit
+POST {{baseUrl}}/payment.PaymentService/ListPayments
+Content-Type: {{contentType}}
+
+{
+  "limit": 100,
+  "offset": 0
+}
+
+###
+
+### 16. Health Check (if available)
+GET {{baseUrl}}/health
+
+###
+
+### 17. Create Multiple Payments for Load Testing
+# @name createPayment1
+POST {{baseUrl}}/payment.PaymentService/CreatePayment
+Content-Type: {{contentType}}
+
+{
+  "correlationId": "load-test-001",
+  "amount": 10.00
+}
+
+###
+
+# @name createPayment2
+POST {{baseUrl}}/payment.PaymentService/CreatePayment
+Content-Type: {{contentType}}
+
+{
+  "correlationId": "load-test-002",
+  "amount": 20.00
+}
+
+###
+
+# @name createPayment3
+POST {{baseUrl}}/payment.PaymentService/CreatePayment
+Content-Type: {{contentType}}
+
+{
+  "correlationId": "load-test-003",
+  "amount": 30.00
+}
+
+###
+
+### 18. Get All Load Test Payments
+# @name getPayment1
+POST {{baseUrl}}/payment.PaymentService/GetPayment
+Content-Type: {{contentType}}
+
+{
+  "correlationId": "load-test-001"
+}
+
+###
+
+# @name getPayment2
+POST {{baseUrl}}/payment.PaymentService/GetPayment
+Content-Type: {{contentType}}
+
+{
+  "correlationId": "load-test-002"
+}
+
+###
+
+# @name getPayment3
+POST {{baseUrl}}/payment.PaymentService/GetPayment
+Content-Type: {{contentType}}
+
+{
+  "correlationId": "load-test-003"
+}
+
+###
